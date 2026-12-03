@@ -11,7 +11,13 @@ export const apiClient = axios.create({
 });
 
 /** Auth endpoints answer 401 for a wrong password; that must not end the session. */
-const SESSION_LESS_PATHS = ['/api/auth/login', '/api/auth/register', '/api/auth/guest'];
+const SESSION_LESS_PATHS = [
+  '/api/auth/login',
+  '/api/auth/register',
+  '/api/auth/guest',
+  '/api/auth/forgot-password',
+  '/api/auth/reset-password',
+];
 
 function isSessionLessRequest(url: string | undefined): boolean {
   return !!url && SESSION_LESS_PATHS.some((path) => url.includes(path));

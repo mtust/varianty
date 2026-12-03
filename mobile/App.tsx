@@ -3,6 +3,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { WebFrame } from '@/components/WebFrame';
 import { useLanguageStore } from '@/i18n';
 import { AppNavigator } from '@/navigation/AppNavigator';
 import { startSessionRefresh } from '@/services/session.service';
@@ -40,7 +41,9 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <PaperProvider theme={theme}>
-        <AppNavigator />
+        <WebFrame>
+          <AppNavigator />
+        </WebFrame>
       </PaperProvider>
     </SafeAreaProvider>
   );

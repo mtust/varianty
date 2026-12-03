@@ -6,6 +6,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { RootStackParamList } from '@/navigation/types';
 import { CustomQuestionsScreen } from '@/screens/CustomQuestionsScreen';
 import { EmailAuthScreen } from '@/screens/EmailAuthScreen';
+import { ForgotPasswordScreen } from '@/screens/ForgotPasswordScreen';
 import { GameScreen } from '@/screens/GameScreen';
 import { GuestNameScreen } from '@/screens/GuestNameScreen';
 import { HistoryScreen } from '@/screens/HistoryScreen';
@@ -41,6 +42,11 @@ export function AppNavigator() {
             <Stack.Screen name="Landing" component={LandingScreen} options={{ headerShown: false }} />
             <Stack.Screen name="GuestName" component={GuestNameScreen} options={{ title: t('nav.guest') }} />
             <Stack.Screen name="EmailAuth" component={EmailAuthScreen} options={{ title: t('nav.account') }} />
+            <Stack.Screen
+              name="ForgotPassword"
+              component={ForgotPasswordScreen}
+              options={{ title: t('nav.forgotPassword') }}
+            />
           </>
         )}
       </Stack.Navigator>

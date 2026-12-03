@@ -1,5 +1,5 @@
 import { Client, IMessage, StompSubscription } from '@stomp/stompjs';
-import { AppState, AppStateStatus, NativeEventSubscription } from 'react-native';
+import { AppState, AppStateStatus, NativeEventSubscription, Platform } from 'react-native';
 
 import { localizeServerError, translate } from '@/i18n';
 import { WS_URL } from '@/services/api.service';
@@ -53,9 +53,9 @@ class GameSocketService {
         heartbeatOutgoing: 10000,
         // React Native's WebSocket doesn't handle text frames the way stompjs expects by
         // default (incoming frames are silently dropped) — these two flags are the
-        // documented workaround for RN.
-        forceBinaryWSFrames: true,
-        appendMissingNULLonIncoming: true,
+        // documented workaround for RN; browsers don't need them.
+        forceBinaryWSFrames: Platform.OS !== 'web',
+        appendMissingNULLonIncoming: Platform.OS !== 'web',
         // Must stay a function: stompjs calls it unconditionally, so `undefined` throws
         // inside activate() and the socket is never opened.
         debug: __DEV__ ? (str) => console.log('[STOMP]', str) : () => {},

@@ -1,6 +1,6 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import {
   ActivityIndicator,
   Button,
@@ -16,6 +16,8 @@ import {
 
 import { AnswerTimePicker, ManualTimerCheckbox } from '@/components/AnswerTimePicker';
 import { confirmKick, showKickedAlert } from '@/components/confirmKick';
+import { KeyboardScreen } from '@/components/KeyboardScreen';
+import { showAlert } from '@/components/showAlert';
 import { useT } from '@/i18n';
 import { RootStackParamList } from '@/navigation/types';
 import { useAuthStore } from '@/stores/authStore';
@@ -132,14 +134,16 @@ export function GameScreen({ navigation }: Props) {
   };
 
   const confirmLeave = () => {
-    Alert.alert(t('game.leaveTitle'), t('game.leaveMessage'), [
+    showAlert(t('game.leaveTitle'), t('game.leaveMessage'), [
       { text: t('game.leaveCancel'), style: 'cancel' },
       { text: t('game.leaveConfirm'), style: 'destructive', onPress: goHome },
     ]);
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    // KeyboardScreen keeps the answer field above the keyboard and lets "Send" work on the first tap
+    // (a plain ScrollView spends the first tap on closing the keyboard).
+    <KeyboardScreen contentContainerStyle={styles.container}>
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <Chip icon="numeric">
@@ -180,6 +184,9 @@ export function GameScreen({ navigation }: Props) {
           hostless={snapshot.hostless}
           hostName={snapshot.hostDisplayName}
           lastRound={snapshot.roundNumber >= snapshot.totalRounds}
+          offlineNames={snapshot.players
+            .filter((player) => !player.connected && player.id !== playerId)
+            .map((player) => player.displayName)}
         />
       )}
 
@@ -328,7 +335,7 @@ export function GameScreen({ navigation }: Props) {
       <Snackbar visible={!!state.error} onDismiss={clearError} duration={4000}>
         {state.error}
       </Snackbar>
-    </ScrollView>
+    </KeyboardScreen>
   );
 }
 
@@ -510,20 +517,29 @@ function NextRoundBanner({
   hostless,
   hostName,
   lastRound,
+  offlineNames,
 }: {
   isHost: boolean;
   hostless: boolean;
   hostName: string;
   lastRound: boolean;
+  /** Other players who have lost their connection. */
+  offlineNames: string[];
 }) {
   const t = useT();
   const who = hostless ? hostName : t('banner.hostName', { name: hostName });
-  const text = isHost
-    ? t('banner.host', { button: t(lastRound ? 'game.finish' : 'game.nextRound') })
-    : t(lastRound ? 'banner.waitFinish' : 'banner.waitNext', { who });
+  const button = t(lastRound ? 'game.finish' : 'game.nextRound');
+  // "Everyone is waiting for you" isn't true when someone has dropped out, so the host is told who is offline.
+  const someoneOffline = isHost && offlineNames.length > 0;
+  const text = !isHost
+    ? t(lastRound ? 'banner.waitFinish' : 'banner.waitNext', { who })
+    : someoneOffline
+      ? t('banner.offline', { names: offlineNames.join(', '), button })
+      : t('banner.host', { button });
+  const icon = someoneOffline ? 'wifi-off' : isHost ? 'gesture-tap' : 'clock-outline';
   return (
     <View style={styles.banner} accessibilityLiveRegion="polite">
-      <Icon source={isHost ? 'gesture-tap' : 'clock-outline'} size={24} color={theme.colors.secondary} />
+      <Icon source={icon} size={24} color={theme.colors.secondary} />
       <Text variant="bodyMedium" style={styles.bannerText}>
         {text}
       </Text>

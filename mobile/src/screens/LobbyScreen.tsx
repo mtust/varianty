@@ -1,7 +1,7 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect, useRef, useState } from 'react';
 import * as Clipboard from 'expo-clipboard';
-import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { FlatList, Pressable, Share, StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Button, Icon, IconButton, Snackbar, Text } from 'react-native-paper';
 
 import { AnswerTimePicker, ManualTimerCheckbox } from '@/components/AnswerTimePicker';
@@ -15,6 +15,9 @@ import { theme } from '@/theme/theme';
 import { useShallow } from 'zustand/react/shallow';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Lobby'>;
+
+/** Page with the store links and the web version of the game. */
+const INVITE_LINK = 'https://varianty.web.app';
 
 export function LobbyScreen({ route, navigation }: Props) {
   const t = useT();
@@ -37,6 +40,18 @@ export function LobbyScreen({ route, navigation }: Props) {
   const [starting, setStarting] = useState(false);
   const [copied, setCopied] = useState(false);
   const advancingToGame = useRef(false);
+
+  // Opens the system share sheet (WhatsApp, Telegram, Viber...). Where sharing isn't available
+  // (some browsers), the code is copied instead.
+  const shareCode = async (roomCode: string) => {
+    const message = t('lobby.shareMessage', { code: roomCode, link: INVITE_LINK });
+    try {
+      await Share.share({ message });
+    } catch {
+      await Clipboard.setStringAsync(roomCode);
+      setCopied(true);
+    }
+  };
 
   useEffect(() => {
     connectAndJoin(token!, code, isHost).catch((err: Error) => {
@@ -114,6 +129,14 @@ export function LobbyScreen({ route, navigation }: Props) {
       <Text style={styles.hostLabel}>
         {t(snapshot.hostless ? 'lobby.creator' : 'lobby.host', { name: snapshot.hostDisplayName })}
       </Text>
+      <Button
+        mode="contained-tonal"
+        icon="share-variant"
+        style={styles.shareButton}
+        onPress={() => shareCode(snapshot.code)}
+      >
+        {t('lobby.share')}
+      </Button>
 
       <FlatList
         style={styles.list}
@@ -195,7 +218,10 @@ export function LobbyScreen({ route, navigation }: Props) {
         </Button>
       )}
       {isHost && snapshot.players.length < 2 && (
-        <Text style={styles.hint}>{t('lobby.needTwo')}</Text>
+        <Text style={styles.hint}>{t(snapshot.hostless ? 'lobby.needTwo' : 'lobby.needTwoHosted')}</Text>
+      )}
+      {isHost && !snapshot.hostless && snapshot.players.length >= 2 && (
+        <Text style={styles.hint}>{t('lobby.hostRole')}</Text>
       )}
       {!isHost && (
         <Text style={styles.hint}>
@@ -221,7 +247,8 @@ const styles = StyleSheet.create({
   codeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
   codePressed: { opacity: 0.6 },
   copyIcon: { marginBottom: 4, marginLeft: 4 },
-  hostLabel: { textAlign: 'center', opacity: 0.7, marginBottom: 24 },
+  hostLabel: { textAlign: 'center', opacity: 0.7, marginBottom: 12 },
+  shareButton: { alignSelf: 'center', marginBottom: 16 },
   list: { flex: 1 },
   settings: { marginTop: 8, marginBottom: 4 },
   settingsLabel: { textAlign: 'center', opacity: 0.7, marginBottom: 8 },

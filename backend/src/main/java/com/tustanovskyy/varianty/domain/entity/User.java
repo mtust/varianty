@@ -35,6 +35,15 @@ public class User {
 	@Column(nullable = false)
 	private Instant createdAt;
 
+	/** BCrypt hash of the current password reset code, or null when no reset is pending. */
+	private String resetCodeHash;
+
+	private Instant resetCodeExpiresAt;
+
+	@Builder.Default
+	@Column(nullable = false)
+	private int resetAttempts = 0;
+
 	@PrePersist
 	void prePersist() {
 		if (id == null) {

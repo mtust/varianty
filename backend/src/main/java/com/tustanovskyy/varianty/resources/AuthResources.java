@@ -1,10 +1,13 @@
 package com.tustanovskyy.varianty.resources;
 
 import com.tustanovskyy.varianty.domain.dto.auth.AuthResponse;
+import com.tustanovskyy.varianty.domain.dto.auth.ForgotPasswordRequest;
+import com.tustanovskyy.varianty.domain.dto.auth.ResetPasswordRequest;
 import com.tustanovskyy.varianty.domain.dto.auth.GuestLoginRequest;
 import com.tustanovskyy.varianty.domain.dto.auth.LoginRequest;
 import com.tustanovskyy.varianty.domain.dto.auth.RegisterRequest;
 import com.tustanovskyy.varianty.service.AuthService;
+import com.tustanovskyy.varianty.service.PasswordResetService;
 import com.tustanovskyy.varianty.security.PlayerPrincipal;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -20,9 +23,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthResources {
 
 	private final AuthService authService;
+	private final PasswordResetService passwordResetService;
 
-	public AuthResources(AuthService authService) {
+	public AuthResources(AuthService authService, PasswordResetService passwordResetService) {
 		this.authService = authService;
+		this.passwordResetService = passwordResetService;
 	}
 
 	@PostMapping("/register")
@@ -38,6 +43,18 @@ public class AuthResources {
 	@PostMapping("/guest")
 	public AuthResponse guest(@Valid @RequestBody GuestLoginRequest request) {
 		return authService.guest(request);
+	}
+
+	/** Emails a reset code. Always 204, so the response doesn't reveal whether the email is registered. */
+	@PostMapping("/forgot-password")
+	public ResponseEntity<Void> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+		passwordResetService.requestReset(request);
+		return ResponseEntity.noContent().build();
+	}
+
+	@PostMapping("/reset-password")
+	public AuthResponse resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+		return passwordResetService.resetPassword(request);
 	}
 
 	@PostMapping("/refresh")

@@ -1,8 +1,9 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Button, HelperText, IconButton, SegmentedButtons, Text } from 'react-native-paper';
 
+import { showAlert } from '@/components/showAlert';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { useLanguageStore, useT } from '@/i18n';
 import { RootStackParamList } from '@/navigation/types';
@@ -43,7 +44,7 @@ export function HomeScreen({ navigation }: Props) {
   };
 
   const confirmDeleteAccount = () => {
-    Alert.alert(t('home.deleteTitle'), t('home.deleteMessage'), [
+    showAlert(t('home.deleteTitle'), t('home.deleteMessage'), [
       { text: t('home.cancel'), style: 'cancel' },
       { text: t('home.deleteConfirm'), style: 'destructive', onPress: deleteAccount },
     ]);
@@ -99,17 +100,10 @@ export function HomeScreen({ navigation }: Props) {
         />
       </View>
 
+      {/* The mode where the creator plays too comes first: it's what most people expect. */}
       <Button
         mode="contained"
-        style={styles.button}
-        loading={creating === 'host'}
-        disabled={!!creating}
-        onPress={() => handleCreateRoom(false)}
-      >
-        {t('home.createHosted')}
-      </Button>
-      <Button
-        mode="contained-tonal"
+        icon="account-group"
         style={styles.button}
         loading={creating === 'hostless'}
         disabled={!!creating}
@@ -117,6 +111,17 @@ export function HomeScreen({ navigation }: Props) {
       >
         {t('home.createHostless')}
       </Button>
+      <Button
+        mode="contained-tonal"
+        icon="microphone-variant"
+        style={styles.button}
+        loading={creating === 'host'}
+        disabled={!!creating}
+        onPress={() => handleCreateRoom(false)}
+      >
+        {t('home.createHosted')}
+      </Button>
+      <Text style={styles.modeHint}>{t('home.hostedHint')}</Text>
       <Button mode="outlined" style={styles.button} onPress={() => navigation.navigate('JoinRoom')}>
         {t('home.joinByCode')}
       </Button>
@@ -155,5 +160,6 @@ const styles = StyleSheet.create({
   stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   roundsValue: { minWidth: 40, textAlign: 'center' },
   button: { marginTop: 12 },
+  modeHint: { textAlign: 'center', opacity: 0.6, marginTop: 6, fontSize: 12 },
   signOut: { marginTop: 32 },
 });
