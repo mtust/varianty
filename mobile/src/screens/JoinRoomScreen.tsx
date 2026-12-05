@@ -1,8 +1,9 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Button, HelperText, Text, TextInput } from 'react-native-paper';
 
+import { KeyboardScreen } from '@/components/KeyboardScreen';
 import { useT } from '@/i18n';
 import { RootStackParamList } from '@/navigation/types';
 import { roomService } from '@/services/room.service';
@@ -38,7 +39,7 @@ export function JoinRoomScreen({ navigation }: Props) {
   };
 
   return (
-    <View style={styles.container}>
+    <KeyboardScreen contentContainerStyle={styles.container}>
       <Text variant="bodyLarge" style={styles.hint}>
         {t('join.hint')}
       </Text>
@@ -48,6 +49,8 @@ export function JoinRoomScreen({ navigation }: Props) {
         value={code}
         onChangeText={setCode}
         autoCapitalize="characters"
+        returnKeyType="go"
+        onSubmitEditing={handleJoin}
         maxLength={6}
       />
       <HelperText type="error" visible={!!error}>
@@ -56,11 +59,11 @@ export function JoinRoomScreen({ navigation }: Props) {
       <Button mode="contained" loading={loading} disabled={loading} onPress={handleJoin}>
         {t('join.action')}
       </Button>
-    </View>
+    </KeyboardScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24, justifyContent: 'center' },
+  container: { padding: 24, justifyContent: 'center' },
   hint: { marginBottom: 16, opacity: 0.7 },
 });

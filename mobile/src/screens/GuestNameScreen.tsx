@@ -1,8 +1,9 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Button, HelperText, Text, TextInput } from 'react-native-paper';
 
+import { KeyboardScreen } from '@/components/KeyboardScreen';
 import { useT } from '@/i18n';
 import { RootStackParamList } from '@/navigation/types';
 import { authService } from '@/services/auth.service';
@@ -35,7 +36,7 @@ export function GuestNameScreen({}: Props) {
   };
 
   return (
-    <View style={styles.container}>
+    <KeyboardScreen contentContainerStyle={styles.container}>
       <Text variant="bodyLarge" style={styles.hint}>
         {t('guest.hint')}
       </Text>
@@ -44,6 +45,8 @@ export function GuestNameScreen({}: Props) {
         label={t('guest.name')}
         value={displayName}
         onChangeText={setDisplayName}
+        returnKeyType="go"
+        onSubmitEditing={handleContinue}
         maxLength={40}
       />
       <HelperText type="error" visible={!!error}>
@@ -52,11 +55,11 @@ export function GuestNameScreen({}: Props) {
       <Button mode="contained" loading={loading} disabled={loading} onPress={handleContinue}>
         {t('guest.continue')}
       </Button>
-    </View>
+    </KeyboardScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 24, justifyContent: 'center' },
+  container: { padding: 24, justifyContent: 'center' },
   hint: { marginBottom: 16, opacity: 0.7 },
 });
