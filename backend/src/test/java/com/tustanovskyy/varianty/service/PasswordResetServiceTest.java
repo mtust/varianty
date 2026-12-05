@@ -3,6 +3,7 @@ package com.tustanovskyy.varianty.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -28,6 +29,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
+import org.springframework.mail.MailSendException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -119,5 +121,19 @@ class PasswordResetServiceTest {
 		requestCode();
 		service.requestReset(new ForgotPasswordRequest("a@b.com", "en"));
 		verify(mailSender, times(1)).send(any(SimpleMailMessage.class));
+	}
+
+	@Test
+	void failedSendDoesNotBlockTheNextRequest() {
+		doThrow(new MailSendException("smtp down"))
+				.doNothing()
+				.when(mailSender).send(any(SimpleMailMessage.class));
+		assertThatThrownBy(() -> service.requestReset(new ForgotPasswordRequest("a@b.com", "en")))
+				.isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.getStatus()).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE));
+		assertThat(user.getResetCodeHash()).isNull();
+
+		service.requestReset(new ForgotPasswordRequest("a@b.com", "en"));
+		verify(mailSender, times(2)).send(any(SimpleMailMessage.class));
+		assertThat(user.getResetCodeHash()).isNotNull();
 	}
 }

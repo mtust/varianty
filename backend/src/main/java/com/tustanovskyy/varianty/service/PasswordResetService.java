@@ -80,10 +80,6 @@ public class PasswordResetService {
 			throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Couldn't send the email");
 		}
 		String code = String.format("%06d", random.nextInt(1_000_000));
-		user.setResetCodeHash(passwordEncoder.encode(code));
-		user.setResetCodeExpiresAt(now.plus(CODE_LIFETIME));
-		user.setResetAttempts(0);
-		userRepository.save(user);
 
 		boolean uk = "uk".equals(request.language());
 		SimpleMailMessage message = new SimpleMailMessage();
@@ -99,6 +95,11 @@ public class PasswordResetService {
 			log.error("Couldn't send password reset email", e);
 			throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "Couldn't send the email");
 		}
+		// Saved only after the email went out, so a failed send doesn't start the one-minute resend pause.
+		user.setResetCodeHash(passwordEncoder.encode(code));
+		user.setResetCodeExpiresAt(now.plus(CODE_LIFETIME));
+		user.setResetAttempts(0);
+		userRepository.save(user);
 	}
 
 	/** Sets the new password and signs the user in. */
