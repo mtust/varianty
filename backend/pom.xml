@@ -15,7 +15,7 @@
 	<artifactId>varianty-backend</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>varianty-backend</name>
-	<description>Backend for the Varianty party game</description>
+	<description>Backend for the Best Lie party game</description>
 
 	<properties>
 		<java.version>21</java.version>

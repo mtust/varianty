@@ -1,7 +1,7 @@
 export const uk = {
-  'app.name': 'Варіанти',
-  'app.tagline': 'Гра, де найкраща брехня перемагає',
-  'app.logoLabel': 'Логотип Варіанти',
+  'app.name': 'Краща брехня',
+  'app.tagline': 'Вгадуйте правду й обманюйте друзів',
+  'app.logoLabel': 'Логотип гри «Краща брехня»',
 
   'nav.join': 'Приєднатися',
   'nav.lobby': 'Лобі',
@@ -91,7 +91,7 @@ export const uk = {
   'lobby.customQuestions': 'Власні питання ({count})',
   'lobby.customQuestionsAdded': 'Ведучий підготував власних питань: {count}',
   'lobby.share': 'Запросити друзів',
-  'lobby.shareMessage': 'Приєднуйся до моєї гри у «Варіанти»! Код кімнати: {code}\n{link}',
+  'lobby.shareMessage': 'Приєднуйся до моєї гри у «Кращу брехню»! Код кімнати: {code}\n{link}',
   'lobby.hostRole': 'Ви ведучий: керуєте грою, але самі не відповідаєте й не набираєте балів',
   'lobby.needTwoHosted': 'Ведучий не грає, тож потрібно ще щонайменше 2 гравці. Щоб грати самому, поверніться і виберіть «Грати з друзями»',
 
@@ -224,9 +224,9 @@ export type TranslationKey = keyof typeof uk;
 
 // Typed against the Ukrainian keys, so a missing translation fails tsc.
 export const en: Record<TranslationKey, string> = {
-  'app.name': 'Varianty',
-  'app.tagline': 'The game where the best lie wins',
-  'app.logoLabel': 'Varianty logo',
+  'app.name': 'Best Lie',
+  'app.tagline': 'Spot the truth and fool your friends',
+  'app.logoLabel': 'Best Lie logo',
 
   'nav.join': 'Join',
   'nav.lobby': 'Lobby',
@@ -316,7 +316,7 @@ export const en: Record<TranslationKey, string> = {
   'lobby.customQuestions': 'Your own questions ({count})',
   'lobby.customQuestionsAdded': 'The host has prepared {count} own questions',
   'lobby.share': 'Invite friends',
-  'lobby.shareMessage': 'Join my game in Varianty! Room code: {code}\n{link}',
+  'lobby.shareMessage': 'Join my game in Best Lie! Room code: {code}\n{link}',
   'lobby.hostRole': "You're the host: you run the game but don't answer or score points",
   'lobby.needTwoHosted': 'The host doesn\'t play, so at least 2 more players are needed. To play yourself, go back and choose "Play with friends"',
 

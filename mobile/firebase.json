@@ -1,7 +1,8 @@
 {
   "hosting": {
-    "site": "varianty",
+    "site": "bestlie",
     "public": "dist",
+    "cleanUrls": true,
     "ignore": ["firebase.json", "**/.*"],
     "rewrites": [
       {

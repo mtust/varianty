@@ -85,7 +85,7 @@ public class PasswordResetService {
 		SimpleMailMessage message = new SimpleMailMessage();
 		message.setFrom(from);
 		message.setTo(user.getEmail());
-		message.setSubject(uk ? "Варіанти: код для зміни пароля" : "Varianty: password reset code");
+		message.setSubject(uk ? "Краща брехня: код для зміни пароля" : "Best Lie: password reset code");
 		message.setText(uk
 				? "Ваш код для зміни пароля: " + code + "\n\nКод діє 15 хвилин. Якщо ви не просили змінити пароль, просто проігноруйте цей лист."
 				: "Your password reset code: " + code + "\n\nThe code is valid for 15 minutes. If you didn't ask to reset your password, you can ignore this email.");

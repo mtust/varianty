@@ -17,7 +17,7 @@ import { useShallow } from 'zustand/react/shallow';
 type Props = NativeStackScreenProps<RootStackParamList, 'Lobby'>;
 
 /** Page with the store links and the web version of the game. */
-const INVITE_LINK = 'https://varianty.web.app';
+const INVITE_LINK = 'https://bestlie.web.app';
 
 export function LobbyScreen({ route, navigation }: Props) {
   const t = useT();
