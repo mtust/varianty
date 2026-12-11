@@ -82,10 +82,14 @@ jobs:
           service: ${{ env.SERVICE }}
           region: ${{ secrets.GCP_REGION }}
           image: ${{ env.IMAGE }}:${{ github.sha }}
-          flags: --allow-unauthenticated --add-cloudsql-instances=${{ secrets.GCP_CLOUDSQL_CONNECTION_NAME }}
+          flags: --allow-unauthenticated
+          # Database: Neon (project broad-king-73510821, branch production), direct (unpooled) endpoint.
           env_vars: |
-            DATABASE_URL=jdbc:postgresql:///${{ secrets.DB_NAME }}?cloudSqlInstance=${{ secrets.GCP_CLOUDSQL_CONNECTION_NAME }}&socketFactory=com.google.cloud.sql.postgres.SocketFactory
+            DATABASE_URL=jdbc:postgresql://ep-wild-block-bhzosnyc.c-10.eu-central-1.aws.neon.tech/neondb?sslmode=require
+            DATABASE_USERNAME=neondb_owner
+            SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE=0
+            SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE=5
+            SPRING_DATASOURCE_HIKARI_IDLE_TIMEOUT=120000
           secrets: |
-            DATABASE_USERNAME=varianty-db-username:latest
-            DATABASE_PASSWORD=varianty-db-password:latest
+            DATABASE_PASSWORD=varianty-neon-password:latest
             JWT_SECRET=varianty-jwt-secret:latest
